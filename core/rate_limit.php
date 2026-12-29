@@ -4,7 +4,6 @@ if (!function_exists('checkRateLimit')) {
         try {
             $windowSeconds = $windowMinutes * 60;
 
-            // පරණ window එක ඉකුත් වූ records reset කරන්න
             $reset = $pdo->prepare(
                 'DELETE FROM rate_limits WHERE action = :action AND last_attempt < (NOW() - INTERVAL :sec SECOND)'
             );
@@ -12,7 +11,6 @@ if (!function_exists('checkRateLimit')) {
             $reset->bindValue(':sec', $windowSeconds, PDO::PARAM_INT);
             $reset->execute();
 
-            // වත්මන් IP + action record එක බලන්න
             $stmt = $pdo->prepare(
                 'SELECT id, attempts FROM rate_limits WHERE ip_address = :ip AND action = :action LIMIT 1'
             );
@@ -37,6 +35,19 @@ if (!function_exists('checkRateLimit')) {
         } catch (Throwable $e) {
             error_log('checkRateLimit error: ' . $e->getMessage());
             return true;
+        }
+    }
+}
+
+if (!function_exists('clearRateLimit')) {
+    function clearRateLimit(PDO $pdo, string $ip, string $action): void {
+        try {
+            $stmt = $pdo->prepare(
+                'DELETE FROM rate_limits WHERE ip_address = :ip AND action = :action'
+            );
+            $stmt->execute([':ip' => $ip, ':action' => $action]);
+        } catch (Throwable $e) {
+            error_log('clearRateLimit error: ' . $e->getMessage());
         }
     }
 }
