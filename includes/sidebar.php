@@ -1,5 +1,52 @@
-<div class="d-flex flex-column flex-shrink-0 p-3 bg-white shadow-sm" style="width: 250px; min-height: calc(100vh - 56px);">
-    <ul class="nav nav-pills flex-column mb-auto">
+<?php
+if (!isset($settings)) {
+    if (isset($pdo)) {
+        $stmt_settings = $pdo->query("SELECT * FROM system_settings WHERE id = 1");
+        $settings = $stmt_settings->fetch() ?: ['organization_name' => 'VMS', 'organization_logo' => null];
+    } else {
+        $settings = ['organization_name' => 'VMS', 'organization_logo' => null];
+    }
+}
+if (!isset($navbarConfig)) {
+    $navbarConfig = require __DIR__ . '/navbar_config.php';
+}
+if (!isset($officeName)) {
+    $officeName = "VMS";
+    if (isset($_SESSION['user']['office_id'])) {
+        if (!isset($_SESSION['user']['office_name']) && isset($pdo)) {
+            $stmt = $pdo->prepare("SELECT office_name FROM provincial_offices WHERE id = ?");
+            $stmt->execute([$_SESSION['user']['office_id']]);
+            $_SESSION['user']['office_name'] = $stmt->fetchColumn();
+        }
+        $officeName = $_SESSION['user']['office_name'] ?? "VMS";
+    }
+}
+$sidebarBrandTextColor = !empty($navbarConfig['brand_color'])
+    ? $navbarConfig['brand_color']
+    : (($navbarConfig['navbar_theme'] ?? '') === 'navbar-dark' ? '#ffffff' : '#212529');
+?>
+<div class="sidebar-menu d-flex flex-column bg-white">
+    <div class="sidebar-header flex-shrink-0 p-3 <?= $navbarConfig['bg_class'] ?? 'bg-primary' ?>" style="<?= $navbarConfig['custom_style'] ?? '' ?>">
+        <a href="<?= BASE_URL ?>modules/dashboard/index.php" class="text-decoration-none d-flex align-items-center" style="color: <?= htmlspecialchars($sidebarBrandTextColor) ?>;">
+            <?php if (!empty($settings['organization_logo'])): ?>
+                <img src="<?= BASE_URL . htmlspecialchars($settings['organization_logo']) ?>" alt="Logo" class="me-2 flex-shrink-0" style="height: 38px; width: 38px; object-fit: contain; border-radius: 6px; background: white; padding: 2px;">
+            <?php else: ?>
+                <i class="fas fa-building me-2 flex-shrink-0" style="font-size: 1.5rem;"></i>
+            <?php endif; ?>
+            <div class="d-flex flex-column" style="min-width: 0;">
+                <span class="fw-semibold" style="font-size: 0.95rem; line-height: 1.25;">
+                    <?= htmlspecialchars($settings['organization_name']) ?>
+                </span>
+                <?php if (!empty($navbarConfig['show_office_name'])): ?>
+                    <span class="text-truncate" style="font-size: 0.72rem; opacity: 0.9; font-weight: 400;">
+                        <?= htmlspecialchars($officeName) ?>
+                    </span>
+                <?php endif; ?>
+            </div>
+        </a>
+    </div>
+    <div class="sidebar-scroll flex-grow-1 p-3">
+    <ul class="nav nav-pills flex-column mb-0">
         <li class="nav-item">
             <a href="<?= BASE_URL ?>modules/dashboard/index.php" class="nav-link link-dark <?= (strpos($_SERVER['PHP_SELF'], 'dashboard') !== false) ? 'active text-white' : '' ?>">
                 <i class="fas fa-tachometer-alt me-2"></i> Dashboard
@@ -42,6 +89,14 @@
         <li>
             <a href="<?= BASE_URL ?>modules/performance/index.php" class="nav-link link-dark <?= (strpos($_SERVER['PHP_SELF'], 'performance/index.php') !== false) ? 'active text-white' : '' ?>">
                 <i class="fas fa-chart-line me-2"></i> Office Performance
+            </a>
+        </li>
+        <?php endif; ?>
+
+        <?php if(hasPrivilege('tile_information_analysis')): ?>
+        <li>
+            <a href="<?= BASE_URL ?>modules/analysis/index.php" class="nav-link link-dark <?= (strpos($_SERVER['PHP_SELF'], 'analysis/index.php') !== false) ? 'active text-white' : '' ?>">
+                <i class="fas fa-sitemap me-2"></i> Information Analysis
             </a>
         </li>
         <?php endif; ?>
@@ -139,19 +194,29 @@
             </a>
         </li>
     </ul>
-    <hr>
-    <?php
-    // Determine user level label
-    $levelLabel = "";
-    if (isset($_SESSION['user']['role']) && $_SESSION['user']['role'] == 'admin') {
-        $levelLabel = "Super Admin";
-    } elseif (isset($_SESSION['user']['office_id'])) {
-         // Fetch level from DB if not in session, or just show role
-         // For now, let's show the Role nicely
-         $levelLabel = ucfirst(str_replace('_', ' ', $_SESSION['user']['role']));
-    }
-    ?>
-    <div class="text-muted small">
-        Logged in as: <strong><?= $levelLabel ?></strong>
+    </div>
+    <div class="sidebar-footer flex-shrink-0 p-3 pt-2 border-top bg-white">
+        <a href="<?= BASE_URL ?>modules/auth/logout.php" class="nav-link text-danger px-2 py-2 mb-2 d-flex align-items-center rounded">
+            <i class="fas fa-sign-out-alt me-2"></i> Logout
+        </a>
+        <?php
+        // Determine user level label
+        $levelLabel = "";
+        if (isset($_SESSION['user']['role']) && $_SESSION['user']['role'] == 'admin') {
+            $levelLabel = "Super Admin";
+        } elseif (isset($_SESSION['user']['office_id'])) {
+             // Fetch level from DB if not in session, or just show role
+             // For now, let's show the Role nicely
+             $levelLabel = ucfirst(str_replace('_', ' ', $_SESSION['user']['role']));
+        }
+        ?>
+        <?php if (isset($_SESSION['user']['username'])): ?>
+        <div class="text-dark fw-semibold small text-truncate px-2">
+            <i class="fas fa-user-circle me-1 text-primary"></i> <?= htmlspecialchars($_SESSION['user']['username']) ?>
+        </div>
+        <?php endif; ?>
+        <div class="text-muted small px-2">
+            Logged in as: <strong><?= $levelLabel ?></strong>
+        </div>
     </div>
 </div>

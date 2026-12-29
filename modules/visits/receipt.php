@@ -13,6 +13,7 @@ $stmt = $pdo->prepare("SELECT v.visit_id, v.visit_datetime, v.reason,
 $stmt->execute([$id]);
 $data = $stmt->fetch();
 if(!$data) die('Visit not found');
+$portalUrl = 'https://meetme.nw.gov.lk/modules/visitors/search.php?nic=' . urlencode($data['nic']) . '&visit_id=' . urlencode($data['visit_id']);
 ?>
 <!DOCTYPE html>
 <html>
@@ -48,6 +49,8 @@ if(!$data) die('Visit not found');
             border-radius: 4px;
         }
         .feedback-line { margin-top: 5px; border-bottom: 1px dashed #000; height: 20px; }
+        .qr-section { margin-top: 6px; text-align: center; }
+        .qr-section svg { width: 28mm; height: 28mm; display: block; margin: 4px auto; }
         h3 { margin: 5px 0; }
         p { margin: 3px 0; }
         hr { border-top: 1px dashed #000; margin: 5px 0; }
@@ -77,7 +80,22 @@ if(!$data) die('Visit not found');
         <span style="font-weight: bold;">Feedback:</span>
         <div class="feedback-line"></div>
     </div>
-    <br><small>Thank you!</small>
+    <hr>
+    <div class="qr-section">
+        <p style="font-size: 10px; font-weight: bold; margin-bottom: 2px;">Scan to Check Visit Status</p>
+        <div id="qrContainer"></div>
+        <p style="font-size: 8px; margin-top: 2px; word-break: break-all;">https://meetme.nw.gov.lk/modules/visitors/search.php</p>
+    </div>
+    <small>Thank you!</small>
 </div>
+<script src="../../assets/js/qrcode.min.js"></script>
+<script>
+    (function () {
+        var qr = qrcode(0, 'M');
+        qr.addData(<?= json_encode($portalUrl) ?>);
+        qr.make();
+        document.getElementById('qrContainer').innerHTML = qr.createSvgTag({ cellSize: 4, margin: 1, scalable: true });
+    })();
+</script>
 </body>
 </html>

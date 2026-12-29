@@ -2,18 +2,38 @@
 require '../../core/config.php'; 
 if($_SESSION['user']['role']!='admin') die('Access denied'); 
 
-// Handle Updates
-// Handle Updates
-if(isset($_POST['update_parent'])){
-    $office_id = $_POST['office_id'];
+// Handle Assign Parent
+if(isset($_POST['assign'])){
+    $child_id = $_POST['child_id'] ?? '';
     $parent_id = $_POST['parent_id'] ?: null; // Handle empty string as NULL
-    
-    try {
-        $stmt = $pdo->prepare("UPDATE provincial_offices SET parent_office_id = ? WHERE id = ?");
-        $stmt->execute([$parent_id, $office_id]);
-        $message = '<div class="alert alert-success">Parent office updated successfully.</div>';
-    } catch(PDOException $e) {
-        $message = '<div class="alert alert-danger">Error: ' . $e->getMessage() . '</div>';
+
+    if (empty($child_id) || empty($parent_id)) {
+        $message = '<div class="alert alert-danger">Please select both a child office and a parent office.</div>';
+    } elseif ($child_id == $parent_id) {
+        $message = '<div class="alert alert-danger">An office cannot be assigned as its own parent.</div>';
+    } else {
+        try {
+            $stmt = $pdo->prepare("UPDATE provincial_offices SET parent_office_id = ? WHERE id = ?");
+            $stmt->execute([$parent_id, $child_id]);
+            $message = '<div class="alert alert-success">Parent office assigned successfully.</div>';
+        } catch(PDOException $e) {
+            $message = '<div class="alert alert-danger">Error: ' . $e->getMessage() . '</div>';
+        }
+    }
+}
+
+// Handle Remove Parent
+if(isset($_POST['remove'])){
+    $child_id = $_POST['child_id'] ?? '';
+
+    if (!empty($child_id)) {
+        try {
+            $stmt = $pdo->prepare("UPDATE provincial_offices SET parent_office_id = NULL WHERE id = ?");
+            $stmt->execute([$child_id]);
+            $message = '<div class="alert alert-success">Parent office assignment removed successfully.</div>';
+        } catch(PDOException $e) {
+            $message = '<div class="alert alert-danger">Error: ' . $e->getMessage() . '</div>';
+        }
     }
 }
 
@@ -233,7 +253,7 @@ $all_offices = $pdo->query("SELECT id, office_name, office_level FROM provincial
                                 </tr>
                             <?php endforeach; ?>
                             <?php if(empty($offices)): ?>
-                                <tr><td colspan="4" class="text-center text-muted py-3">No offices found.</td></tr>
+                                <tr><td colspan="5" class="text-center text-muted py-3">No offices found.</td></tr>
                             <?php endif; ?>
                             </tbody>
                         </table>

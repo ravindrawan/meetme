@@ -27,7 +27,7 @@ if (isset($_SESSION['user']['office_id'])) {
     $officeName = $_SESSION['user']['office_name'] ?? "VMS";
 }
 ?>
-<nav class="navbar navbar-expand-lg <?= $navbarConfig['navbar_theme'] ?> <?= $navbarConfig['bg_class'] ?>" style="<?= $navbarConfig['custom_style'] ?? '' ?>">
+<nav class="navbar navbar-expand-lg d-lg-none <?= $navbarConfig['navbar_theme'] ?> <?= $navbarConfig['bg_class'] ?>" style="<?= $navbarConfig['custom_style'] ?? '' ?>">
     <div class="container-fluid">
         <a class="navbar-brand d-flex align-items-center" href="<?= BASE_URL ?>modules/dashboard/index.php">
             <?php if (!empty($settings['organization_logo'])): ?>
@@ -58,17 +58,14 @@ if (isset($_SESSION['user']['office_id'])) {
         <div class="d-flex align-items-center ms-auto">
              <ul class="navbar-nav flex-row">
                 <?php if(isset($_SESSION['user'])): ?>
-                    <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle d-flex align-items-center" href="javascript:void(0)" role="button" data-bs-toggle="dropdown" aria-expanded="false" data-bs-display="static" style="color: inherit;">
+                    <li class="nav-item">
+                        <div class="nav-link d-flex align-items-center" style="color: inherit;">
                             <span class="me-2 text-end d-none d-md-block" style="line-height:1.2;">
                                 <small class="d-block fw-bold"><?= htmlspecialchars($_SESSION['user']['username']) ?></small>
                                 <small class="d-block" style="font-size:0.75rem; opacity:0.8;"><?= ucfirst($_SESSION['user']['role']) ?></small>
                             </span>
                             <i class="fas fa-user-circle fa-2x"></i>
-                        </a>
-                        <ul class="dropdown-menu dropdown-menu-end position-absolute">
-                            <li><a class="dropdown-item" href="<?= BASE_URL ?>modules/auth/logout.php"><i class="fas fa-sign-out-alt me-2"></i> Logout</a></li>
-                        </ul>
+                        </div>
                     </li>
                 <?php endif; ?>
             </ul>

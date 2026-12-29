@@ -89,8 +89,8 @@ $visitor = null;
 $visits = [];
 $error = '';
 $feedback_msg = '';
-$search_nic = '';
-$search_visit_id = '';
+$search_nic = trim($_GET['nic'] ?? '');
+$search_visit_id = trim($_GET['visit_id'] ?? '');
 
 if (isset($_POST['submit_feedback'])) {
     $fb_visit_id = trim($_POST['fb_visit_id']);
@@ -107,11 +107,13 @@ if (isset($_POST['submit_feedback'])) {
     }
 }
 
-if (isset($_POST['search']) || isset($_POST['submit_feedback'])) {
+$auto_search = ($_SERVER['REQUEST_METHOD'] === 'GET' && !empty($search_nic) && !empty($search_visit_id));
+
+if (isset($_POST['search']) || isset($_POST['submit_feedback']) || $auto_search) {
     $ip = $_SERVER['REMOTE_ADDR'];
     $is_rate_limited = false;
 
-    if (isset($_POST['search'])) {
+    if (isset($_POST['search']) || $auto_search) {
         if (!checkRateLimit($pdo, $ip, 'search_attempt', 20, 10)) {
             $error = "<i class='fas fa-ban'></i> " . $t['error_rate_limit'];
             $is_rate_limited = true;
@@ -119,8 +121,10 @@ if (isset($_POST['search']) || isset($_POST['submit_feedback'])) {
     }
 
     if (!$is_rate_limited) {
-        $search_nic = trim($_POST['search_nic'] ?? $_POST['original_nic'] ?? '');
-        $search_visit_id = trim($_POST['search_visit_id'] ?? $_POST['original_visit_id'] ?? '');
+        if (!$auto_search) {
+            $search_nic = trim($_POST['search_nic'] ?? $_POST['original_nic'] ?? '');
+            $search_visit_id = trim($_POST['search_visit_id'] ?? $_POST['original_visit_id'] ?? '');
+        }
         
         if (!empty($search_nic) && !empty($search_visit_id)) {
             // Try to find visitor by NIC
