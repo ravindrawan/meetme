@@ -114,6 +114,7 @@ if (isset($_POST['search']) || isset($_POST['submit_feedback']) || $auto_search)
     $is_rate_limited = false;
 
     if (isset($_POST['search']) || $auto_search) {
+        require_once __DIR__ . '/../../core/rate_limit.php';
         if (!checkRateLimit($pdo, $ip, 'search_attempt', 20, 10)) {
             $error = "<i class='fas fa-ban'></i> " . $t['error_rate_limit'];
             $is_rate_limited = true;
