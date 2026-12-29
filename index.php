@@ -1,5 +1,6 @@
 <?php
 require 'core/config.php';
+require_once __DIR__ . '/core/rate_limit.php';
 // Get settings
 $stmt = $pdo->query("SELECT * FROM system_settings WHERE id = 1");
 $settings = $stmt->fetch() ?: ['organization_name' => 'VMS', 'organization_logo' => null];
